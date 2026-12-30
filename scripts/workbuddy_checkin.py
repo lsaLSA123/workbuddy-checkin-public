@@ -125,10 +125,11 @@ NOTIFY_CONFIG = os.path.join(os.path.expanduser("~"),
 
 
 def find_auth_file():
-    for p in _auth_candidates():
-        if os.path.isfile(p):
-            return p
-    return None
+    # 多个候选同时存在时（如旧版残留），取最后修改时间最新的那个，避免读到过期登录态
+    existing = [p for p in _auth_candidates() if p and os.path.isfile(p)]
+    if not existing:
+        return None
+    return max(existing, key=lambda p: os.path.getmtime(p))
 
 
 def _looks_like_envelope(value):
